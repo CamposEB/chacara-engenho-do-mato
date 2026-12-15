@@ -4,13 +4,26 @@
   'use strict';
   var WHATSAPP = '5521991919607'; // Carla
 
-  /* Fotos embutidas (js/assets.js) -> <img data-asset="..."> */
-  if (window.ASSETS) {
+  /* Fotos embutidas (js/assets.js) -> <img data-asset="...">.
+     Fallback: se a chave não existir (ex.: assets.js antigo em cache),
+     usa outra foto do espaço em vez de deixar o alt aparecendo. */
+  var FALLBACK = { hero: 'foto3', logo: 'foto7' };
+  function aplicarFotos() {
+    if (!window.ASSETS) return;
     document.querySelectorAll('img[data-asset]').forEach(function (img) {
-      var src = window.ASSETS[img.getAttribute('data-asset')];
-      if (src) img.src = src;
+      var chave = img.getAttribute('data-asset');
+      var src = window.ASSETS[chave] || window.ASSETS[FALLBACK[chave]];
+      if (src && img.src !== src) {
+        img.onerror = function () {
+          var reserva = window.ASSETS[FALLBACK[chave]];
+          if (reserva && img.src !== reserva) img.src = reserva;
+        };
+        img.src = src;
+      }
     });
   }
+  aplicarFotos();
+  document.addEventListener('DOMContentLoaded', aplicarFotos);
 
   /* Links de WhatsApp com mensagem personalizada (data-whatsapp) */
   document.querySelectorAll('[data-whatsapp]').forEach(function (a) {
